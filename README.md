@@ -23,7 +23,15 @@ py -m venv .venv
 .\.venv\Scripts\python.exe server.py
 ```
 
-Update `.mcp.json` to point to that machine's Python executable and `server.py`.
+Then register the server with your MCP client, replacing `C:\path\to\czepeku-mcp`
+with the folder you cloned into:
+
+- **Claude Code**: copy [examples/claude.mcp.json](examples/claude.mcp.json) to
+  `.mcp.json` in the project root (it is gitignored, since it holds local paths).
+- **Codex**: add the block from [examples/codex-config.toml](examples/codex-config.toml)
+  to `~/.codex/config.toml`.
+
+On macOS/Linux, use `.venv/bin/python` and forward-slash paths.
 `CZEPEKU_CACHE_DIR` sets the cache location; `--cache-dir` overrides it. Without
 either, the default is `.czepeku-cache` in the working directory. The project
 configuration uses an absolute path so launching from another directory uses

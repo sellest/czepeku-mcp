@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "czepeku": {
+      "type": "stdio",
+      "command": "C:\\path\\to\\czepeku-mcp\\.venv\\Scripts\\python.exe",
+      "args": ["C:\\path\\to\\czepeku-mcp\\server.py"],
+      "env": {
+        "CZEPEKU_CACHE_DIR": "C:\\path\\to\\czepeku-mcp\\.czepeku-cache"
+      }
+    }
+  }
+}

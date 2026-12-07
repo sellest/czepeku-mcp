@@ -1,0 +1,9 @@
+# Add to ~/.codex/config.toml (or .codex/config.toml in a trusted project).
+# Single-quoted TOML strings keep Windows backslashes literal.
+
+[mcp_servers.czepeku]
+command = 'C:\path\to\czepeku-mcp\.venv\Scripts\python.exe'
+args = ['C:\path\to\czepeku-mcp\server.py']
+env = { CZEPEKU_CACHE_DIR = 'C:\path\to\czepeku-mcp\.czepeku-cache' }
+# The first catalog build runs in the background, so startup stays fast.
+startup_timeout_sec = 30
