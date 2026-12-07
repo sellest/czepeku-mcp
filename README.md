@@ -77,10 +77,14 @@ inside the server. Default previews have a longest edge of 1600 pixels;
 
 ## Manual refresh
 
-Use `/refresh-czepeku-catalog` in Claude Code. The project skill calls
-`refresh_catalog`, checks progress, and reports completion or failure. Skills
-load from `.claude/skills`, as described in the
-[Claude Code skills guide](https://code.claude.com/docs/en/skills).
+Use `/refresh-czepeku-catalog` in Claude Code or `$refresh-czepeku-catalog` in
+Codex (or just ask either one to refresh the catalog). The project skill calls
+`refresh_catalog`, checks progress, and reports completion or failure.
+
+The same skill ships in two places: `.claude/skills` for Claude Code (see the
+[Claude Code skills guide](https://code.claude.com/docs/en/skills)) and
+`.agents/skills` for Codex. Keep both copies identical; `tests/test_skills.py`
+fails if they drift.
 
 The refresh tool returns immediately. An existing catalog stays searchable while
 both catalogs are rebuilt. A snapshot is replaced atomically only after every
