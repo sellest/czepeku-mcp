@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "czepeku-mcp"
+version = "0.1.0"
+description = "Local Czepeku battlemap catalog and previews for MCP clients"
+requires-python = ">=3.10"
+dependencies = ["mcp>=2.3,<3", "beautifulsoup4>=4.12,<5", "Pillow>=10,<13"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=0.24"]
+
+[project.scripts]
+czepeku-mcp = "czepeku_mcp.server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+asyncio_mode = "auto"
+testpaths = ["tests"]
