@@ -108,7 +108,9 @@ def create_server(cache_dir: Path) -> MCPServer:
         return catalog.status()
 
     @mcp.tool()
-    def refresh_catalog() -> dict[str, Any]:
+    async def refresh_catalog() -> dict[str, Any]:
+        # Async so it runs on the server's event loop: sync tools run in a worker
+        # thread, where the background refresh task cannot be created.
         """Start a manual refresh of both catalogs ONLY when the user requests it.
 
         Returns immediately. Poll catalog_status until state is ready or error.

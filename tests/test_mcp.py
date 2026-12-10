@@ -1,3 +1,4 @@
+import asyncio
 import base64
 import io
 import json
@@ -79,3 +80,23 @@ async def test_stdio_and_real_image_content(catalog):
         assert images[0].mime_type == 'image/jpeg'
         assert Image.open(io.BytesIO(base64.b64decode(images[0].data))).size == (500, 300)
         assert json.loads(result.content[0].text)['variation_name'] == 'Original Day'
+
+
+async def test_refresh_catalog_tool_starts_background_task(catalog, monkeypatch):
+    # Regression: as a sync tool it ran in a worker thread with no event loop,
+    # failed, and left catalog_status stuck at "refreshing" with no task.
+    from czepeku_mcp.catalog import Catalog
+    release = asyncio.Event()
+
+    async def fake_refresh(self, manual=True):
+        await release.wait()
+
+    monkeypatch.setattr(Catalog, 'refresh', fake_refresh)
+    async with Client(create_server(catalog.cache_dir)) as client:
+        result = await client.call_tool('refresh_catalog')
+        assert not result.is_error
+        assert result.structured_content['started'] is True
+        assert result.structured_content['state'] == 'refreshing'
+        again = await client.call_tool('refresh_catalog')
+        assert again.structured_content['started'] is False
+        release.set()

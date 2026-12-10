@@ -128,10 +128,11 @@ class Catalog:
         self.status()
         if not manual and (self.data is not None or self.path.exists()):
             return False
+        # Create the task first so a failure cannot leave a phantom "refreshing" state.
+        self.task = asyncio.create_task(self._run_refresh(manual))
         self.state = "refreshing"
         self.error = None
         self.completed = self.total = 0
-        self.task = asyncio.create_task(self._run_refresh(manual))
         return True
 
     async def _run_refresh(self, manual: bool):
