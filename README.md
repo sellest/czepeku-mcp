@@ -47,6 +47,7 @@ the same snapshot.
 | `list_tags` | Discover publisher tags and map counts |
 | `catalog_status` | Timestamp, counts, availability, refresh progress/errors |
 | `refresh_catalog` | Start an explicitly requested manual refresh |
+| `find_foundry_module` | Foundry VTT manifest URL by partial map name (after import) |
 
 Example search arguments:
 
@@ -74,6 +75,31 @@ variation fits and wants to verify it. When unsure about the match, it should as
 before checking a preview. This is agent guidance, not an enforceable judgment
 inside the server. Default previews have a longest edge of 1600 pixels;
 `max_size` accepts 256–2048.
+
+## Foundry VTT module links
+
+If you're a Czepeku patron, you can import the Foundry VTT manifest links from the
+"Foundry VTT Modules - Master Post" on Patreon. In your browser, open the post while
+logged in, save it with Ctrl+S as "Webpage, HTML only", then run:
+
+```powershell
+.\.venv\Scripts\python.exe server.py --cache-dir .czepeku-cache --import-foundry "path\to\saved-post.html"
+```
+
+The links are written to `foundry_links.json` in the cache directory. They are
+patron content, so they never go into the repository. The import reports how
+many links matched catalog maps. Matching happens at lookup time, so a later
+catalog refresh picks up maps that are newer than your snapshot. Re-run the
+import whenever the post gets new maps.
+
+After the import, `get_map` includes `foundry_modules` (name and `manifest_url`),
+and `find_foundry_module` looks a link up by partial name, including entries the
+catalog doesn't have (`map_id: null`). Paste a manifest URL into Foundry under
+*Add-on Modules → Install Module → Manifest URL*.
+
+Matching normalizes spellings such as `Pt.`/`Part`, a leading "The" and
+apostrophes. Fuzzy matching applies only to near-identical spellings with the
+same word count (typos like "Villlage Bakery"), never to different words.
 
 ## Manual refresh
 

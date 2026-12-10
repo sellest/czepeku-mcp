@@ -42,7 +42,8 @@ async def test_preview_bytes_size_cache_and_invalid_ids(catalog):
 async def verify_tools(client):
     tools = await client.list_tools()
     assert {t.name for t in tools.tools} == {'search_maps', 'get_map', 'fetch_map_preview',
-                                            'list_tags', 'catalog_status', 'refresh_catalog'}
+                                            'list_tags', 'catalog_status', 'refresh_catalog',
+                                            'find_foundry_module'}
     status = await client.call_tool('catalog_status')
     assert status.structured_content['state'] == 'ready'
     found = await client.call_tool('search_maps', {'query': 'wizard pri'})

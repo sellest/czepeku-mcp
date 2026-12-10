@@ -13,11 +13,13 @@ from mcp.server import MCPServer
 from mcp.server.mcpserver import Image
 
 from .catalog import Catalog
+from .foundry import FoundryLinks, parse_post, save_links
 from .preview import fetch_preview
 
 
 def create_server(cache_dir: Path) -> MCPServer:
     catalog = Catalog(cache_dir)
+    foundry = FoundryLinks(cache_dir)
 
     @asynccontextmanager
     async def lifespan(server):
@@ -37,7 +39,9 @@ def create_server(cache_dir: Path) -> MCPServer:
         "and want to verify it visually; otherwise ask the user whether to check it first. "
         "Do not inspect batches of previews speculatively. Refresh the catalog only when "
         "the user asks, using the refresh-czepeku-catalog skill. On first launch the catalog "
-        "builds in the background; check catalog_status before searching if it is not ready."
+        "builds in the background; check catalog_status before searching if it is not ready. "
+        "get_map includes foundry_modules (Foundry VTT manifest URLs) when the user has imported "
+        "them; use find_foundry_module to look one up by name, including maps not in the catalog."
     ))
 
     @mcp.tool()
@@ -63,8 +67,23 @@ def create_server(cache_dir: Path) -> MCPServer:
 
         Use the exact map ID from search_maps, e.g. fantasy/wizard-prison-part-1.
         Does not download images. Theme membership follows the website's tag presets.
+        foundry_modules lists Foundry VTT manifest URLs (paste into Install Module >
+        Manifest URL) when the user has imported them; it is omitted otherwise.
         """
-        return catalog.get_map(map_id)
+        record = catalog.get_map(map_id)
+        if foundry.available:
+            record = {**record, "foundry_modules": foundry.for_map(map_id, catalog.require())}
+        return record
+
+    @mcp.tool()
+    def find_foundry_module(query: str, limit: int = 10) -> dict[str, Any]:
+        """Find Foundry VTT module manifest URLs by partial map name.
+
+        Searches the user's imported module list, including entries that do not
+        match a catalog map (map_id null). Give the manifest_url to the user to
+        paste into Foundry's Install Module > Manifest URL field.
+        """
+        return foundry.find(query, catalog.require(), limit)
 
     @mcp.tool(structured_output=False)
     async def fetch_map_preview(map_id: str, variation_id: str, max_size: int = 1600) -> list:
@@ -108,9 +127,20 @@ def main():
                         default=Path(os.environ.get("CZEPEKU_CACHE_DIR", ".czepeku-cache")))
     parser.add_argument("--refresh", action="store_true", help="Refresh catalog and exit")
     parser.add_argument("--status", action="store_true", help="Print local catalog status and exit")
+    parser.add_argument("--import-foundry", type=Path, metavar="HTML",
+                        help="Import Foundry manifest links from a saved Patreon post and exit")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    if args.refresh or args.status:
+    if args.import_foundry:
+        cache_dir = args.cache_dir.resolve()
+        entries = parse_post(args.import_foundry.read_text(encoding="utf-8"))
+        path = save_links(cache_dir, entries, args.import_foundry.name)
+        catalog = Catalog(cache_dir)
+        report = {"saved_to": str(path), "entries": len(entries)}
+        if catalog.status()["catalog_available"]:
+            report.update(FoundryLinks(cache_dir).summary(catalog.require()))
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+    elif args.refresh or args.status:
         catalog = Catalog(args.cache_dir.resolve())
         if args.refresh:
             asyncio.run(catalog.refresh())
